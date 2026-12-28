@@ -772,7 +772,7 @@
       "say": "It was a four month group project for IST 687, and the code in the repo was committed from a teammate's machine. My answer should be specific about my part. What I own fully now is the review: I found that the thermostat scenario wasn't isolated from the warming and that the app mixes up units.",
       "evidence": [
         "repo:energy-usage-prediction/README.md: Group project for IST 687, Introduction to Data Science, at Syracuse University.",
-        "repo:energy-usage-prediction/README.md: The Shiny"
+        "repo:energy-usage-prediction/README.md: hosted by teammate [@prasad11s](https://github.com/prasad11s)"
       ],
       "sources": [],
       "tags": [

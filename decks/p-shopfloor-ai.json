@@ -582,13 +582,13 @@
       "level": 2,
       "q": "Walk me through the Airflow DAG.",
       "easy": "Every night at 2 AM it checks the data, retrains all three models, decides whether the best one is good enough, and refreshes the document index for the chat assistant.",
-      "deep": "dag_id shopfloor_retrain, schedule '0 2 * * *', start_date 2026-07-01, catchup False, default_args retries 1 with a 5 minute delay. Tasks: check_data (PythonOperator) asserts at least 1,000 rows, no null targets, and more than one class, and pushes n_rows and failure_rate to XCom; train calls train_and_evaluate(register_best=True) and pushes best_model and best_f1; should_register (BranchPythonOperator) returns 'register' if best_f1 >= 0.80 else 'skip'; register prints; skip is an EmptyOperator; refresh_rag re ingests the SOPs with trigger_rule none_failed_min_one_success so it runs after whichever branch was taken (the default all_success would leave it skipped after a branch). The README says the quality gate also validates value ranges; the code checks row count, null targets, and class count only. Retraining nightly on a static CSV produces the same model each night, which makes the DAG a demonstration of the pattern rather than of new data arriving.",
+      "deep": "dag_id shopfloor_retrain, schedule '0 2 * * *', start_date 2026-07-01, catchup False, default_args retries 1 with a 5 minute delay. Tasks: check_data (PythonOperator) asserts at least 1,000 rows, no null targets, and more than one class, and pushes n_rows and failure_rate to XCom; train calls train_and_evaluate(register_best=True) and pushes best_model and best_f1; should_register (BranchPythonOperator) returns 'register' if best_f1 >= 0.80 else 'skip'; register prints; skip is an EmptyOperator; refresh_rag re ingests the SOPs with trigger_rule none_failed_min_one_success so it runs after whichever branch was taken (the default all_success would leave it skipped after a branch). The checks do not cover value ranges. Retraining nightly on a static CSV produces the same model each night, which makes the DAG a demonstration of the pattern rather than of new data arriving.",
       "evidence": [
         "repo:shopfloor-ai/src/airflow/dags/retrain_dag.py: schedule=\"0 2 * * *\", start_date=datetime(2026, 7, 1), catchup=False, tags=[\"ml\", \"shopfloor\"])",
         "repo:shopfloor-ai/src/airflow/dags/retrain_dag.py: assert len(df) >= 1000, \"Not enough data\"",
         "repo:shopfloor-ai/src/airflow/dags/retrain_dag.py: return \"register\" if f1 and f1 >= 0.80 else \"skip\"",
         "repo:shopfloor-ai/src/airflow/dags/retrain_dag.py: trigger_rule=\"none_failed_min_one_success\"",
-        "repo:shopfloor-ai/README.md: **Data quality gate**: Validates row count, null targets, value ranges, and class distribution",
+        "repo:shopfloor-ai/README.md: `check_data` requires at least 1,000 rows, no missing targets, and both classes.",
         "portfolio: data-quality gate --> train --> evaluate --> promote --> RAG refresh"
       ],
       "sources": [
@@ -782,7 +782,7 @@
       "deep": "Retrieval: a set of question, gold document, gold passage triples (for example 'What power range triggers PWF?' with the Power and Torque SOP), scored by recall at 4 and MRR, comparing similarity search against MMR and chunk sizes. Generation: exact match or a rubric for numeric facts (3500 W, 9000 W, 8.6 K, 1380 rpm), faithfulness (every claim supported by a retrieved chunk), citation accuracy (the cited title is the gold one), and refusal on out of scope questions, which the prompt asks for. Regression: run it in CI on every prompt or chunking change. The SOPs were authored for this project, so a good score shows the plumbing; the write up's own limitation says organization specific documents would improve relevance.",
       "evidence": [
         "portfolio: Bundled SOPs. RAG answers depend on the 6 shipped documents",
-        "repo:shopfloor-ai/README.md: Runs 15 unit tests covering data loading, feature engineering, streaming logic, and SOP document structure."
+        "repo:shopfloor-ai/README.md: The suite runs 15 unit tests covering data loading, feature engineering, streaming logic, and SOP document structure."
       ],
       "sources": [],
       "tags": [
@@ -868,15 +868,15 @@
       "id": "sf-38",
       "type": "why",
       "level": 2,
-      "q": "What doesn't match between the write up, the README, and the repo?",
-      "easy": "A few small things: the MLflow port, the CI workflow, the environment template, and two descriptions of what the pipeline does.",
-      "deep": "(1) The write up and README list MLflow at :5001, while docker-compose maps 5000:5000, config.yaml uses localhost:5000, and make up prints 5000. (2) The write up and README mention GitHub Actions CI and the README tree shows .github/workflows/ci.yml, but no .github directory is in the repository. (3) make setup copies .env.example, which is not in the repository either. (4) The README says the data quality gate checks value ranges; the DAG does not. (5) The write up says the streaming layer keeps predictions current and the gate keeps a bad batch out of production; the code does neither as written (see the streaming and gate cards). (6) The README tree marks the dataset as gitignored, but there is no .gitignore. None changes a reported number; each is a credibility detail an interviewer who opens the repo could notice, so it is better raised first.",
+      "q": "What doesn't match between the write up and the repo?",
+      "easy": "A few small things: the MLflow port, the CI workflow, and two descriptions of what the pipeline does. The README has been corrected; the write up has not.",
+      "deep": "(1) The write up lists MLflow at :5001, while docker-compose maps 5000:5000, config.yaml uses localhost:5000, and make up prints 5000. (2) The write up mentions GitHub Actions CI, but no .github directory is in the repository. (3) The write up says the streaming layer keeps predictions current and the gate keeps a bad batch out of production; the code does neither as written (see the streaming and gate cards). The README had these errors too, plus a missing .env.example and .gitignore, until they were fixed. None changes a reported number; each is a credibility detail an interviewer who opens the repo could notice, so it is better raised first.",
       "evidence": [
         "portfolio: Services come up on these ports: dashboard (:8501), API docs (:8001/docs), MLflow (:5001), Airflow (:8080).",
         "repo:shopfloor-ai/docker-compose.yml: ports: [\"5000:5000\"]",
-        "repo:shopfloor-ai/README.md: # GitHub Actions CI",
+        "repo:shopfloor-ai/README.md: | MLflow | http://localhost:5000 | |",
         "portfolio: A 15-test suite (make test) and GitHub Actions CI cover data loading, feature engineering, streaming, and SOP structure.",
-        "repo:shopfloor-ai/README.md: **Data quality gate**: Validates row count, null targets, value ranges, and class distribution"
+        "repo:shopfloor-ai/README.md: `check_data` requires at least 1,000 rows, no missing targets, and both classes."
       ],
       "sources": [],
       "tags": [
@@ -892,7 +892,7 @@
       "easy": "They check the dataset loads with the right shape and columns, the features have no gaps and sensible power values, the streaming alert rules fire, and the six documents are well formed. They do not test training, the API, the registry, the DAG, or the RAG answers.",
       "deep": "tests/test_core.py: TestDataDownload (5): 10,000 rows, required columns, every failure mode present, types exactly L, M, H, schema info; TestFeatures (4): shape and at least 10 columns, no NaNs, engineered columns exist, power_W between 0 and 20,000; TestStreaming (4): processor adds rolling fields, FAILURE_RATE_HIGH after five failures, TORQUE_SPIKE at 70 Nm, TOOL_WEAR_HIGH at 220 min; TestSOPs (2): at least 5 documents, each with title, category, and over 200 characters. Data tests download the dataset on first run, so they need network access. Missing and highest value: a serving parity test (the same row through training features and /predict, which would have caught the label encoder bug), a gate test asserting nothing is registered below 0.80, a FastAPI TestClient test of /predict with a stub model, and a cooldown test for alerts.",
       "evidence": [
-        "repo:shopfloor-ai/README.md: Runs 15 unit tests covering data loading, feature engineering, streaming logic, and SOP document structure.",
+        "repo:shopfloor-ai/README.md: The suite runs 15 unit tests covering data loading, feature engineering, streaming logic, and SOP document structure.",
         "portfolio: A 15-test suite (make test) and GitHub Actions CI cover data loading, feature engineering, streaming, and SOP structure."
       ],
       "sources": [],

@@ -1143,12 +1143,12 @@
       "id": "ztf-49",
       "type": "pushback",
       "level": 2,
-      "q": "Your README says a green CI means the model code holds together. Does it?",
+      "q": "Does a green CI mean the model code works?",
       "easy": "No. CI deliberately skips TensorFlow, so no model code is imported, built, or run in CI. Green means the parsing helpers and the dbt project hold together.",
-      "deep": "requirements-ci.txt excludes tensorflow, kafka, and astropy, and the only Python tests import ingestion.schema and ingestion.avro_utils. model/architecture.py, train.py, evaluate.py, and serve.py import TensorFlow lazily, so nothing fails, but nothing is exercised. Concede the README overstates it. Defend the choice: a TensorFlow install would add minutes to every push for a model that is a smoke fixture. The fix is cheap: a separate, slower job (nightly or on changes under model/) that installs the full requirements, runs make train with --epochs 1, calls evaluate, and hits /health and /score through FastAPI's TestClient.",
-      "say": "It doesn't, and the README overstates it. CI leaves out TensorFlow on purpose so every push stays fast, which means no model code runs there. The fix is a second, slower job that trains one epoch on the smoke data and calls the API through a test client. I'd also reword the README line.",
+      "deep": "requirements-ci.txt excludes tensorflow, kafka, and astropy, and the only Python tests import ingestion.schema and ingestion.avro_utils. model/architecture.py, train.py, evaluate.py, and serve.py import TensorFlow lazily, so nothing fails, but nothing is exercised. The README says so plainly. Defend the choice: a TensorFlow install would add minutes to every push for a model that is a smoke fixture. The fix is cheap: a separate, slower job (nightly or on changes under model/) that installs the full requirements, runs make train with --epochs 1, calls evaluate, and hits /health and /score through FastAPI's TestClient.",
+      "say": "It doesn't, and the README says so. CI leaves out TensorFlow on purpose so every push stays fast, which means no model code runs there. The fix is a second, slower job that trains one epoch on the smoke data and calls the API through a test client.",
       "evidence": [
-        "repo:ztf-transient-pipeline/README.md: Green means the transformations, tests, and model code all",
+        "repo:ztf-transient-pipeline/README.md: TensorFlow, Kafka and Airflow are not installed in CI, so the",
         "repo:ztf-transient-pipeline/requirements-ci.txt: No tensorflow, kafka, or astropy needed."
       ],
       "sources": [],

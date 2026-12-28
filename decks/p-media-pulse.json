@@ -12,7 +12,7 @@
       "level": 1,
       "q": "What is media-pulse, in one plain sentence and then technically?",
       "easy": "A small communications measurement system: it reads media mentions of a brand, labels each for tone and topic with a confidence, sends the uncertain labels to a person, and reports the numbers a comms team tracks along with a check on how trustworthy the model is.",
-      "deep": "media-pulse (August 2026) runs ingest, classify, human review, and measure as one Python pipeline with a Streamlit dashboard. Ingestion is a Source protocol with a bundled SampleSource (120 synthetic labeled mentions of a fictional brand) and an RSSAdapter. Topic is TF-IDF plus logistic regression (scikit-learn, or a numpy fallback); sentiment is VADER's compound score (or a lexicon fallback). Any (mention, field) prediction with confidence below 0.55 goes to a ReviewQueue that an oracle resolves from ground truth, overwriting labels and writing audit entries. Metrics cover coverage by week, sentiment and topic mix, reach weighted share of voice, key message pull through, and model quality on a 48 item held out test set: accuracy before and after review, topic ECE, and accuracy by outlet type. Published results: topic 0.88 to 0.96, sentiment 0.50 to 0.85, ECE 0.156.",
+      "deep": "media-pulse (August 2026) runs ingest, classify, human review, and measure as one Python pipeline with a Streamlit dashboard. Ingestion is a Source protocol with a bundled SampleSource (120 synthetic labeled mentions of a fictional brand) (an earlier RSS adapter was removed). Topic is TF-IDF plus logistic regression (scikit-learn, or a numpy fallback); sentiment is VADER's compound score (or a lexicon fallback). Any (mention, field) prediction with confidence below 0.55 goes to a ReviewQueue that an oracle resolves from ground truth, overwriting labels and writing audit entries. Metrics cover coverage by week, sentiment and topic mix, reach weighted share of voice, key message pull through, and model quality on a 48 item held out test set: accuracy before and after review, topic ECE, and accuracy by outlet type. Published results: topic 0.88 to 0.96, sentiment 0.50 to 0.85, ECE 0.156.",
       "say": "media-pulse is the full measurement loop for a comms team: ingest mentions, classify tone and topic with a confidence, route the uncertain ones to a human, and report. It also audits the model itself with held out accuracy and calibration. On a synthetic sample, review lifted topic accuracy from 0.88 to 0.96, with a simulated reviewer.",
       "evidence": [
         "portfolio: META: Applied NLP / Human in the Loop / Aug 2026",
@@ -49,7 +49,7 @@
       "level": 1,
       "q": "Walk through the architecture module by module.",
       "easy": "Four stages in four files: ingest loads mentions, classify labels them, review queues and fixes the uncertain ones, metrics computes the report. One pipeline function runs them in order for the demo, the tests, and the dashboard.",
-      "deep": "ingest.py: Article dataclass (id, date, outlet, outlet_type, reach_weight, brand, headline, text, optional ground truth fields), a Source protocol with fetch(), SampleSource, RSSAdapter. classify.py: SentimentClassifier, TopicClassifier, pull_messages, relevance_score, a Classifier that returns a Prediction per article (labels, per field confidences, messages, relevance, review_conf = min of the two). review.py: ReviewItem, AuditEntry, ReviewQueue with build, resolve, apply, stats. metrics.py: comms metrics plus accuracy, ECE, subgroup accuracy, summary. pipeline.py: run() loads, splits 72/48 with seed 7, fits topic on train, classifies all 120, deep copies predictions, reviews test items only, and returns before and after metrics in a Result. _fallback.py: numpy TF-IDF, softmax regression, and lexicon sentiment. app/streamlit_app.py: four tabs over run().",
+      "deep": "ingest.py: Article dataclass (id, date, outlet, outlet_type, reach_weight, brand, headline, text, optional ground truth fields), a Source protocol with fetch(), SampleSource. classify.py: SentimentClassifier, TopicClassifier, pull_messages, relevance_score, a Classifier that returns a Prediction per article (labels, per field confidences, messages, relevance, review_conf = min of the two). review.py: ReviewItem, AuditEntry, ReviewQueue with build, resolve, apply, stats. metrics.py: comms metrics plus accuracy, ECE, subgroup accuracy, summary. pipeline.py: run() loads, splits 72/48 with seed 7, fits topic on train, classifies all 120, deep copies predictions, reviews test items only, and returns before and after metrics in a Result. _fallback.py: numpy TF-IDF, softmax regression, and lexicon sentiment. app/streamlit_app.py: four tabs over run().",
       "evidence": [
         "repo:media-pulse/src/mediapulse/pipeline.py: \"\"\"End to end orchestration: ingest -> classify -> human review -> measure.",
         "repo:media-pulse/src/mediapulse/pipeline.py: def _split(articles, test_frac: float = 0.4, seed: int = 7):"
@@ -71,7 +71,7 @@
         "repo:media-pulse/scripts/generate_sample_data.py: random.seed(42)",
         "repo:media-pulse/scripts/generate_sample_data.py: if random.random() < 0.30:",
         "repo:media-pulse/scripts/generate_sample_data.py: s = max(-1.0, min(1.0, lean + random.uniform(-0.35, 0.35)))",
-        "repo:media-pulse/README.md: About 30 percent of articles genuinely span two topics, with the true label assigned to one of them"
+        "repo:media-pulse/README.md: About 30 percent of the mentions cover two topics but carry a single true label"
       ],
       "sources": [],
       "tags": [
@@ -354,13 +354,13 @@
       "level": 2,
       "q": "The write up says every action is written to an immutable audit log. Is it immutable?",
       "easy": "No. The audit log is an ordinary in memory Python list that disappears when the program ends, and nothing stops code from editing or deleting entries. It is a complete log of decisions for one run, not an immutable store.",
-      "deep": "ReviewQueue.audit is list[AuditEntry]; AuditEntry is a regular (not frozen) dataclass; entries are appended with a UTC timestamp, id, field, action, from and to labels, and reviewer. The action type lists auto_accept, but no code path ever logs it, so confident predictions that were trusted are not recorded. The dashboard caption repeats the immutable claim. Production would need an append only table (database with insert only permissions, or object storage with versioning or write once retention), hash chaining for tamper evidence, persisted reviewer identity, and entries for auto accepted items too.",
+      "deep": "ReviewQueue.audit is list[AuditEntry]; AuditEntry is a regular (not frozen) dataclass; entries are appended with a UTC timestamp, id, field, action, from and to labels, and reviewer. The action type lists auto_accept, but no code path ever logs it, so confident predictions that were trusted are not recorded. The dashboard caption used to repeat the immutable claim and has been corrected. Production would need an append only table (database with insert only permissions, or object storage with versioning or write once retention), hash chaining for tamper evidence, persisted reviewer identity, and entries for auto accepted items too.",
       "say": "It isn't. It's a list in memory, gone when the run ends, and nothing prevents edits. It does record every review decision for the run. For production I'd write to an append only store with hash chaining, and log auto accepts too.",
       "evidence": [
         "repo:media-pulse/src/mediapulse/review.py: self.audit: list[AuditEntry] = []",
         "repo:media-pulse/src/mediapulse/review.py: # \"auto_accept\" | \"human_correct\" | \"human_confirm\"",
         "portfolio: A reviewer confirms or corrects it, the corrected label overwrites the model output, and every action is written to an immutable audit log.",
-        "repo:media-pulse/app/streamlit_app.py: \"Every decision below is written to an immutable audit log.\")"
+        "repo:media-pulse/README.md: The audit log is kept in memory for one run and is not persisted."
       ],
       "sources": [],
       "tags": [
@@ -409,12 +409,12 @@
       "id": "mp-22",
       "type": "how",
       "level": 2,
-      "q": "How is ingestion made pluggable, and what does the RSS adapter do?",
-      "easy": "Every source returns the same Article record, so anything downstream works regardless of where mentions come from. The RSS adapter reads feeds, keeps entries that mention the brand, and maps them into that record.",
-      "deep": "Source is a Protocol with fetch() returning Articles; load(source) defaults to SampleSource, which reads data/sample_articles.json. RSSAdapter(feed_urls, brand) imports feedparser lazily, builds text from title and summary, skips entries without the brand name, makes a 12 character sha1 id from the link, takes the first 10 characters of published as the date, sets outlet_type to rss and reach_weight to 0.5, and leaves ground truth fields empty. Gaps for real use: no deduplication across feeds or syndicated copies, no date parsing, a flat reach weight, and accuracy metrics silently skip items without ground truth.",
+      "q": "How is ingestion made pluggable?",
+      "easy": "Every source returns the same Article record, so anything downstream works regardless of where mentions come from. Only the bundled sample source exists today; a live feed would be one more class with a fetch() method.",
+      "deep": "Source is a Protocol with fetch() returning Articles; load(source) defaults to SampleSource, which reads data/sample_articles.json. A real feed adapter would need deduplication across syndicated copies, date parsing, and a reach weight per outlet, and accuracy metrics silently skip items without ground truth.",
       "evidence": [
-        "repo:media-pulse/src/mediapulse/ingest.py: class RSSAdapter:",
-        "repo:media-pulse/src/mediapulse/ingest.py: reach_weight=0.5, brand=self.brand,"
+        "repo:media-pulse/src/mediapulse/ingest.py: class Source(Protocol):",
+        "repo:media-pulse/src/mediapulse/ingest.py: return list((source or SampleSource()).fetch())"
       ],
       "sources": [],
       "tags": [
@@ -463,11 +463,11 @@
       "level": 2,
       "q": "What do the tests check, and what do they miss?",
       "easy": "Eight tests: every mention is classified with valid labels, review never lowers topic accuracy, corrections never exceed flags, every review decision is audited, share of voice sums to one, calibration is reported, key message detection works, and sentiment confidence stays within bounds.",
-      "deep": "tests/test_pipeline.py runs run(review_threshold=0.55) once and checks invariants; it runs under pytest or standalone. Covered invariants are mostly structural; test_human_review_never_lowers_accuracy holds by construction with an oracle. Gaps: no test that only test items are reviewed; nothing pins the published numbers (a regression test with tolerances would catch silent changes such as a backend switch); no test of the sentiment confidence semantics; no test that the dashboard shows before review ECE; RSSAdapter untested (marked no cover); behavior differs by installed backend, so CI should run both.",
+      "deep": "tests/test_pipeline.py runs run(review_threshold=0.55) once and checks invariants; it runs under pytest or standalone. Covered invariants are mostly structural; test_human_review_never_lowers_accuracy holds by construction with an oracle. Gaps: no test that only test items are reviewed; nothing pins the published numbers (a regression test with tolerances would catch silent changes such as a backend switch); no test of the sentiment confidence semantics; no test that the dashboard shows before review ECE; behavior differs by installed backend, so CI should run both.",
       "evidence": [
         "repo:media-pulse/tests/test_pipeline.py: def test_human_review_never_lowers_accuracy():",
         "repo:media-pulse/tests/test_pipeline.py: assert len(RESULT.audit) == RESULT.review_stats[\"flagged\"]",
-        "repo:media-pulse/README.md: When those packages are not available the project transparently falls back to bundled numpy implementations, so it runs anywhere and the tests always pass."
+        "repo:media-pulse/README.md: In that case it falls back to a numpy topic model and a small sentiment lexicon in `_fallback.py`, and the scores below will differ."
       ],
       "sources": [],
       "tags": [

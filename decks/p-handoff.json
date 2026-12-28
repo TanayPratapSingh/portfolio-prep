@@ -206,15 +206,15 @@
       "level": 1,
       "q": "What are the project's numbers, and what do they measure?",
       "easy": "212 tests and 11 behavioural scenarios, all passing, zero third party dependencies, and the whole suite runs in under a tenth of a second. CI is green on Python 3.11 to 3.13. All of it runs against a simulated cluster with rule based workers.",
-      "deep": "The write up gives 212 tests, 11 scenarios, zero dependencies, and CI on Python 3.11 to 3.13; the repo's CLAUDE.md says all 212 tests and all 11 scenarios were verified by running, and a count of test methods in tests/ gives 212 across 15 files (engine 43, miniyaml 24, supervisor 19, builtin tools 15, roster 14, policy 13, contested diagnosis 13, cli 12, aggregator 11, journal 10, tool registry 9, scenarios 8, tool schema 8, clock 7, types 6). The README's numbers table is stale on one row: it still says 200 tests. The README also gives suite wall time of 0.08 s to 0.10 s over three runs, 3666 source lines across 35 modules, and 15 tools across five risk levels. These numbers measure correctness of the orchestration and escalation logic on a dataclass world; the README states none of them is a claim about production behaviour.",
-      "say": "212 tests and 11 scenarios, all passing, no dependencies, under a tenth of a second on a bare interpreter. One honest wrinkle: my README table still says 200 tests from before the last batch. And every number is on a simulated cluster with rule based workers.",
+      "deep": "The write up gives 212 tests, 11 scenarios, zero dependencies, and CI on Python 3.11 to 3.13; the repo's CLAUDE.md says all 212 tests and all 11 scenarios were verified by running, and a count of test methods in tests/ gives 212 across 15 files (engine 43, miniyaml 24, supervisor 19, builtin tools 15, roster 14, policy 13, contested diagnosis 13, cli 12, aggregator 11, journal 10, tool registry 9, scenarios 8, tool schema 8, clock 7, types 6). The current suite has 215. The README also gives suite wall time of 0.08 s to 0.10 s over three runs and 15 tools across five risk levels. These numbers measure correctness of the orchestration and escalation logic on a dataclass world; the README states none of them is a claim about production behaviour.",
+      "say": "212 tests and 11 scenarios, all passing, no dependencies, under a tenth of a second on a bare interpreter. Every number is on a simulated cluster with rule based workers.",
       "evidence": [
         "portfolio: 212 tests / 11 behavioural scenarios / zero dependencies / unanswered page -> safer substitute / CI green on Python 3.11 to 3.13",
         "portfolio: There are no dependencies, so the whole suite runs on a bare interpreter in under a tenth of a second.",
-        "repo:handoff/CLAUDE.md: Verified by running: all 212 tests, all 11 scenarios, the four act demo,",
-        "repo:handoff/README.md: | tests | 200, all passing |",
+        "repo:handoff/CLAUDE.md: Verified by running: all 215 tests, all 11 scenarios, the four act demo,",
+        "repo:handoff/README.md: | tests | 215, all passing |",
         "repo:handoff/README.md: | suite wall time | 0.08s to 0.10s over three runs |",
-        "repo:handoff/README.md: | source | 3666 lines across 35 modules |",
+        "repo:handoff/README.md: | suite wall time | 0.08s to 0.10s over three runs |",
         "repo:handoff/README.md: | tools | 15, across five risk levels |",
         "repo:handoff/README.md: | third party dependencies | 0 |",
         "repo:handoff/README.md: simulated cluster with rule based workers. None of it is a claim about"
@@ -1006,12 +1006,12 @@
       "type": "why",
       "level": 3,
       "q": "What would a careful reviewer find reading the code that the write up does not say?",
-      "easy": "A handful of edges: an approval can land after its deadline if tick has not run yet, a frozen incident cannot resume, one of the four load time checks is really a unit test, and two docs are slightly out of date.",
-      "deep": "(1) decide() does not compare now with the attempt's deadline, so between a deadline passing and the next tick() a late approval is accepted; CLAUDE.md lists 'a responder who approves after the deadline has already fired' as a missing scenario. (2) No transition out of FROZEN; INCIDENT_RESUMED, PLAN_REVISED, AUTONOMY_CHANGED are declared and never emitted. (3) The ladder tier check: Roster.from_config validates roster tiers, and the policy to roster cross check is a test over shipped files; the tools registry docstring also says a policy naming safe_fallback for a tool without one is rejected at load, while the code degrades to deny at runtime. (4) The README table says 200 tests; the count is 212. (5) test_escalation_engine.py has an if __name__ == '__main__' block in the middle of the file, so running that file directly skips the later classes, though unittest discover runs them all. (6) The journal claims replayability; there is no replay function. (7) The fallback is journaled as ACTION_ALLOWED with substituted set, which a log reader filtering on kind alone could misread. None changes a documented behaviour, and each is a small fix.",
+      "easy": "A handful of edges: an approval can land after its deadline if tick has not run yet, a frozen incident cannot resume, and one of the four load time checks is really a unit test.",
+      "deep": "(1) decide() does not compare now with the attempt's deadline, so between a deadline passing and the next tick() a late approval is accepted; CLAUDE.md lists 'a responder who approves after the deadline has already fired' as a missing scenario. (2) No transition out of FROZEN; INCIDENT_RESUMED, PLAN_REVISED, AUTONOMY_CHANGED are declared and never emitted. (3) The ladder tier check: Roster.from_config validates roster tiers, and the policy to roster cross check is a test over shipped files; the tools registry docstring also says a policy naming safe_fallback for a tool without one is rejected at load, while the code degrades to deny at runtime. (4) test_escalation_engine.py has an if __name__ == '__main__' block in the middle of the file, so running that file directly skips the later classes, though unittest discover runs them all. (5) The journal claims replayability; there is no replay function. (6) The fallback is journaled as ACTION_ALLOWED with substituted set, which a log reader filtering on kind alone could misread. None changes a documented behaviour, and each is a small fix.",
       "evidence": [
         "repo:handoff/handoff/escalation/roster.py: raise ConfigError(f\"{path}: tiers with no responders: {empty}\")",
-        "repo:handoff/README.md: | tests | 200, all passing |",
-        "repo:handoff/CLAUDE.md: Verified by running: all 212 tests, all 11 scenarios, the four act demo,"
+        "repo:handoff/README.md: | tests | 215, all passing |",
+        "repo:handoff/CLAUDE.md: Verified by running: all 215 tests, all 11 scenarios, the four act demo,"
       ],
       "sources": [],
       "tags": [

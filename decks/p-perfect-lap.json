@@ -701,7 +701,7 @@
       "level": 2,
       "q": "Which numbers in the write up would you correct?",
       "easy": "Several write up figures do not match the notebooks: the modeling table has 7,984 rows rather than 14,000+, the models use 12 features rather than 45, and the CatBoost and Gradient Boosting test scores differ. Quote the notebook values.",
-      "deep": "Write up versus repo. Rows: 14,000+ claimed, 7,984 in Final_Model_data.csv. Features: 45 claimed, 12 model inputs (the final CSV has 54 columns, most of them identifiers and raw fields). Imputation framing: shrink from 10,000 rows to 3,000, while the notebook shows 4,079 known of 8,091. CatBoost test MAE 3.02 and R² 0.523 claimed, 3.10 and 0.584 in the notebook. Gradient Boosting test MAE 3.15 claimed, 3.55 in the notebook. The course report final.md lists Random Forest RMSE 3.65 and R² 0.87 plus a Decision Tree row, and no notebook produces those (the notebook gives RMSE 4.91 and R² 0.591). The README says the metrics are on finishing position; they are on first pit lap. The Random Forest MAE and R², the Extra Trees row, and the imputer error near 6 laps all reproduce.",
+      "deep": "Write up versus repo. Rows: 14,000+ claimed, 7,984 in Final_Model_data.csv. Features: 45 claimed, 12 model inputs (the final CSV has 54 columns, most of them identifiers and raw fields). Imputation framing: shrink from 10,000 rows to 3,000, while the notebook shows 4,079 known of 8,091. CatBoost test MAE 3.02 and R² 0.523 claimed, 3.10 and 0.584 in the notebook. Gradient Boosting test MAE 3.15 claimed, 3.55 in the notebook. The course report final.md lists Random Forest RMSE 3.65 and R² 0.87 plus a Decision Tree row, and no notebook produces those (the notebook gives RMSE 4.91 and R² 0.591). The target is first pit lap, not finishing position; an earlier README said otherwise. The Random Forest MAE and R², the Extra Trees row, and the imputer error near 6 laps all reproduce.",
       "say": "If someone checks my site against the repo, a few numbers won't match, and I'd rather flag them myself. The notebooks have 7,984 rows and 12 model features. The CatBoost and boosting rows in my table are off. The headline Random Forest numbers do reproduce from printed outputs.",
       "evidence": [
         "portfolio: The final modeling dataset is 14,000+ driver race rows with 45 engineered features.",
@@ -710,7 +710,7 @@
         "repo:the-perfect-lap/README.md: | CatBoost | 3.10 | 0.584 |",
         "portfolio: Gradient Boosting3.2343.150.5640.487Weakest",
         "repo:the-perfect-lap/final/final.md: | Random Forest | **2.78** | **3.65** | **0.87** |",
-        "repo:the-perfect-lap/README.md: Metrics are"
+        "repo:the-perfect-lap/README.md: The target is `first_pit_lap`."
       ],
       "sources": [],
       "tags": [
